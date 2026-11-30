@@ -73,3 +73,61 @@ describe("Admin middleware", () => {
     expect(res.status).not.toBe(307);
   });
 });
+
+describe("Public API proxy", () => {
+  const ORIGINAL_ENV = process.env;
+
+  beforeEach(() => {
+    process.env = { ...ORIGINAL_ENV, EDGE_SHARED_SECRET: "edge-secret" };
+  });
+
+  afterEach(() => {
+    process.env = ORIGINAL_ENV;
+  });
+
+  function publicRequest(headers: Record<string, string>) {
+    const req = new NextRequest("http://localhost/api/public/v1/people/search?limit=5");
+    Object.entries(headers).forEach(([name, value]) => req.headers.set(name, value));
+    return req;
+  }
+
+  it("rewrites to the API origin with the path and query kept", () => {
+    const res = middleware(publicRequest({ "x-real-ip": "203.0.113.7" }));
+    const target = new URL(res.headers.get("x-middleware-rewrite") ?? "");
+
+    expect(target.hostname).not.toBe("localhost");
+    expect(target.pathname + target.search).toBe("/api/public/v1/people/search?limit=5");
+  });
+
+  it("sends the real client address and secret, replacing any the caller supplied", () => {
+    const res = middleware(
+      publicRequest({
+        "x-real-ip": "203.0.113.7",
+        "x-skout-client-ip": "198.51.100.1",
+        "x-skout-edge-secret": "forged",
+      }),
+    );
+
+    expect(res.headers.get("x-middleware-request-x-skout-client-ip")).toBe("203.0.113.7");
+    expect(res.headers.get("x-middleware-request-x-skout-edge-secret")).toBe("edge-secret");
+  });
+
+  it("drops browser cookies and keeps the API key", () => {
+    const res = middleware(
+      publicRequest({
+        "x-real-ip": "203.0.113.7",
+        cookie: "session=abc",
+        authorization: "Bearer key",
+      }),
+    );
+
+    expect(res.headers.get("x-middleware-request-cookie")).toBeNull();
+    expect(res.headers.get("x-middleware-request-authorization")).toBe("Bearer key");
+  });
+
+  it("refuses when the secret or client address is missing", () => {
+    expect(middleware(publicRequest({})).status).toBe(503);
+    delete process.env.EDGE_SHARED_SECRET;
+    expect(middleware(publicRequest({ "x-real-ip": "203.0.113.7" })).status).toBe(503);
+  });
+});
