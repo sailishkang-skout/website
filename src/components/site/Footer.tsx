@@ -56,6 +56,7 @@ const legalDropdownItems = [
   { to: "/legal/terms-of-service", label: "Terms of Service" },
   { to: "/legal/acceptable-use-policy", label: "Acceptable Use Policy" },
   { to: "/legal/ai-terms", label: "AI Terms" },
+  { to: "/legal/api-terms", label: "API Terms" },
   { to: "/legal/data-processing-agreement", label: "Data Processing Agreement" },
   { to: "/legal/cookie-policy", label: "Cookie Policy" },
 ];
