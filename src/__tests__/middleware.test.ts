@@ -125,6 +125,14 @@ describe("Public API proxy", () => {
     expect(res.headers.get("x-middleware-request-authorization")).toBe("Bearer key");
   });
 
+  it("PAPI-102: leaves the API docs at /docs/api alone (no proxy, no rewrite)", () => {
+    for (const path of ["/docs/api", "/docs/api/reference", "/docs/api/errors"]) {
+      const res = middleware(new NextRequest(`http://localhost${path}`));
+      expect(res.headers.get("x-middleware-rewrite")).toBeNull();
+      expect(res.status).toBe(200);
+    }
+  });
+
   it("refuses when the secret or client address is missing", () => {
     expect(middleware(publicRequest({})).status).toBe(503);
     delete process.env.EDGE_SHARED_SECRET;
