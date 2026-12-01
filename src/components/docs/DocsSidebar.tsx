@@ -1,12 +1,15 @@
 "use client";
 
+import { useTransition } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { API_DOCS_NAV } from "@/lib/api-docs";
 
 /** Sidebar for /docs/api. `compact` is the small-screen version (a select). */
 export function DocsSidebar({ compact = false }: { compact?: boolean }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
   const items = API_DOCS_NAV.flatMap((s) => s.items);
 
   if (compact) {
@@ -15,8 +18,11 @@ export function DocsSidebar({ compact = false }: { compact?: boolean }) {
         aria-label="API docs pages"
         className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
         value={items.find((i) => i.href === pathname)?.href ?? items[0]!.href}
+        aria-busy={pending}
         onChange={(e) => {
-          window.location.href = e.target.value;
+          const href = e.target.value;
+          // A transition keeps the current page on screen until the next one is ready.
+          startTransition(() => router.push(href));
         }}
       >
         {items.map((i) => (
@@ -29,7 +35,10 @@ export function DocsSidebar({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <nav aria-label="API docs" className="sticky top-24 space-y-6 text-sm">
+    <nav
+      aria-label="API docs"
+      className="sticky top-24 max-h-[calc(100dvh-7rem)] space-y-6 overflow-y-auto text-sm"
+    >
       {API_DOCS_NAV.map((s) => (
         <div key={s.section}>
           <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">

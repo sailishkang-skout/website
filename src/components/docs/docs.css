@@ -1,0 +1,18 @@
+/*
+ * API docs layout (PAPI-102). The site sets overflow-x: hidden on both <html> and <body>, which makes
+ * <body> a scroll container and stops position: sticky from working. `clip` hides the overflow without that.
+ */
+body:has([data-docs-root]) {
+  overflow: clip visible;
+}
+
+/* Scalar places its sticky sidebar and scroll targets below the site header (h-16 plus its border). */
+.docs-api-reference {
+  --scalar-custom-header-height: 65px;
+}
+
+.docs-api-reference .scalar-app {
+  --scalar-font: inherit;
+  --scalar-background-1: var(--background);
+  --scalar-sidebar-background-1: var(--background);
+}

@@ -6,6 +6,7 @@ import {
   guardFetch,
   scrubStoredKeys,
   tryItBlockReason,
+  tryItFetch,
   type KeyValueStore,
 } from "@/lib/api-docs-try-it";
 
@@ -145,5 +146,37 @@ describe("analytics on the docs", () => {
       "utf8",
     );
     expect(source).toMatch(/body: JSON\.stringify\(\{ path: pathname \}\)/);
+  });
+});
+
+describe("tryItFetch", () => {
+  const original = globalThis.fetch;
+  const sent = jest.fn();
+  beforeEach(() => {
+    sent.mockReset().mockResolvedValue("response");
+    Object.assign(globalThis, { window: globalThis, fetch: sent });
+  });
+  afterEach(() => {
+    Object.assign(globalThis, { fetch: original });
+  });
+
+  it("rejects a live key, no key and another origin without sending", async () => {
+    const onSend = jest.fn();
+    const send = tryItFetch(ORIGIN, onSend);
+    await expect(send(API, { headers: { Authorization: `Bearer ${LIVE_KEY}` } })).rejects.toThrow(
+      TRY_IT_LIVE_KEY_MESSAGE,
+    );
+    await expect(send(API)).rejects.toThrow(TRY_IT_LIVE_KEY_MESSAGE);
+    await expect(
+      send("https://example.com/", { headers: { Authorization: `Bearer ${TEST_KEY}` } }),
+    ).rejects.toThrow(TRY_IT_ORIGIN_MESSAGE);
+    expect(sent).not.toHaveBeenCalled();
+    expect(onSend).toHaveBeenCalledTimes(3);
+  });
+
+  it("sends a test key to this site's API unchanged", async () => {
+    const init = { headers: { Authorization: `Bearer ${TEST_KEY}` } };
+    await tryItFetch(ORIGIN, () => {})(API, init);
+    expect(sent).toHaveBeenCalledWith(API, init);
   });
 });

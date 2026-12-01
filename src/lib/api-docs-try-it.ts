@@ -93,6 +93,21 @@ export function guardFetch(target: { fetch: Fetch }, origin: string): () => void
   };
 }
 
+/**
+ * The fetch Scalar sends "Try it" requests with. Every request must pass tryItBlockReason or it is
+ * refused unsent. `onSend` runs on every attempt.
+ */
+export function tryItFetch(origin: string, onSend: () => void): Fetch {
+  return (input, init) => {
+    const request = input instanceof Request ? input : null;
+    const url = request ? request.url : input instanceof URL ? input.href : String(input);
+    const headers = init?.headers ? new Headers(init.headers as HeadersInit) : request?.headers;
+    const reason = tryItBlockReason(url, headers, origin);
+    onSend();
+    return reason ? Promise.reject(new Error(reason)) : window.fetch(input, init);
+  };
+}
+
 /** The part of Storage the scrubber needs, so it can be tested without a browser. */
 export interface KeyValueStore {
   readonly length: number;
