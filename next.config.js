@@ -1,3 +1,5 @@
+const { docsSecurityHeaders } = require("./docs-security-headers");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   transpilePackages: ["@tanstack/react-query", "@tanstack/query-core"],
@@ -19,6 +21,10 @@ const nextConfig = {
         permanent: false,
       },
     ];
+  },
+  async headers() {
+    // PAPI-105: strict security headers on the API docs.
+    return [{ source: "/docs/:path*", headers: docsSecurityHeaders() }];
   },
   async rewrites() {
     return [
