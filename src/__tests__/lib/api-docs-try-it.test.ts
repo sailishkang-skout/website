@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   TRY_IT_LIVE_KEY_MESSAGE,
   TRY_IT_ORIGIN_MESSAGE,
@@ -138,10 +140,10 @@ describe("scrubStoredKeys", () => {
 describe("analytics on the docs", () => {
   it("only ever sends the page path, never a key or request body", () => {
     // PageViewTracker posts { path } and nothing else; a key typed into Try it is never in the path.
-    const source = require("node:fs").readFileSync(
-      require("node:path").join(process.cwd(), "src/components/site/PageViewTracker.tsx"),
+    const source = readFileSync(
+      join(process.cwd(), "src/components/site/PageViewTracker.tsx"),
       "utf8",
-    ) as string;
+    );
     expect(source).toMatch(/body: JSON\.stringify\(\{ path: pathname \}\)/);
   });
 });
