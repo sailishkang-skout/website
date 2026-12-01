@@ -28,7 +28,8 @@ describe("API docs pages", () => {
       "Idempotency",
       "Pagination",
       "Webhooks",
-      "Versioning and changelog",
+      "Versioning",
+      "Changelog",
       "API reference",
     ]) {
       expect(titles).toContain(t);

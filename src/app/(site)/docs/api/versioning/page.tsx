@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { C, DocPage, H2, Ul } from "@/components/docs/DocPage";
+import { API_DOCS_BASE } from "@/lib/api-docs";
 import spec from "@/content/api/openapi-v1.json";
 
 export const metadata: Metadata = {
-  title: "Versioning and changelog | Skout API docs",
+  title: "Versioning | Skout API docs",
   description:
     "How the Skout API is versioned, what counts as a breaking change, and how versions are retired.",
 };
@@ -12,7 +14,7 @@ export const dynamic = "force-static";
 export default function VersioningPage() {
   return (
     <DocPage
-      title="Versioning and changelog"
+      title="Versioning"
       lead="The version is in the path. Within a version we only add, never break."
     >
       <H2 id="versions">Versions</H2>
@@ -39,7 +41,13 @@ export default function VersioningPage() {
       </p>
 
       <H2 id="changelog">Changelog</H2>
-      <p>Changes are listed on the API changelog, newest first.</p>
+      <p>
+        Changes are listed on the{" "}
+        <Link href={`${API_DOCS_BASE}/changelog`} className="text-accent hover:underline">
+          API changelog
+        </Link>
+        , newest first.
+      </p>
     </DocPage>
   );
 }

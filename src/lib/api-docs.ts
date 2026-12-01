@@ -43,7 +43,8 @@ export const API_DOCS_NAV: { section: string; items: DocsNavItem[] }[] = [
       page("idempotency", "Idempotency"),
       page("pagination", "Pagination"),
       page("webhooks", "Webhooks"),
-      page("versioning", "Versioning and changelog"),
+      page("versioning", "Versioning"),
+      page("changelog", "Changelog"),
     ],
   },
   {
