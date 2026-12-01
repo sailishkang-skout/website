@@ -3,8 +3,8 @@ import type { NextRequest } from "next/server";
 import { WORKSPACE_ORIGIN } from "@/lib/constants";
 
 /**
- * Forwards /api/public/* to the API. Vercel sets x-real-ip itself, so a caller cannot forge it. The API's proxy
- * trusts x-skout-client-ip only alongside the shared secret.
+ * Forwards /api/public/* to the API. Vercel sets x-real-ip and x-vercel-ip-country itself, so a caller cannot forge
+ * them. The API's proxy trusts x-skout-client-ip and x-skout-client-country only alongside the shared secret.
  */
 function proxyPublicApi(request: NextRequest) {
   const secret = process.env.EDGE_SHARED_SECRET;
@@ -15,6 +15,9 @@ function proxyPublicApi(request: NextRequest) {
   headers.delete("cookie");
   headers.set("x-skout-edge-secret", secret);
   headers.set("x-skout-client-ip", clientIp);
+  // PAPI-094: the caller's country from Vercel's geo lookup, for the API abuse dashboard. Always set (empty when
+  // unknown) so a value the caller sent in this header can't reach the API.
+  headers.set("x-skout-client-country", request.headers.get("x-vercel-ip-country") ?? "");
   const { pathname, search } = request.nextUrl;
   return NextResponse.rewrite(new URL(pathname + search, WORKSPACE_ORIGIN), {
     request: { headers },

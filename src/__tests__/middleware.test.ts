@@ -112,6 +112,22 @@ describe("Public API proxy", () => {
     expect(res.headers.get("x-middleware-request-x-skout-edge-secret")).toBe("edge-secret");
   });
 
+  it("PAPI-094: sends Vercel's country for the caller, replacing any the caller supplied", () => {
+    const res = middleware(
+      publicRequest({
+        "x-real-ip": "203.0.113.7",
+        "x-vercel-ip-country": "IN",
+        "x-skout-client-country": "US",
+      }),
+    );
+    expect(res.headers.get("x-middleware-request-x-skout-client-country")).toBe("IN");
+
+    const unknown = middleware(
+      publicRequest({ "x-real-ip": "203.0.113.7", "x-skout-client-country": "US" }),
+    );
+    expect(unknown.headers.get("x-middleware-request-x-skout-client-country")).toBe("");
+  });
+
   it("drops browser cookies and keeps the API key", () => {
     const res = middleware(
       publicRequest({
