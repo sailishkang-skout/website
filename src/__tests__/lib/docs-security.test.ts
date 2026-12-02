@@ -38,6 +38,15 @@ describe("docs Content-Security-Policy", () => {
     );
   });
 
+  it("leaves the microphone to the site's chat and doesn't ask for HSTS preload", async () => {
+    const rules = await nextConfig.headers();
+    const docs = rules.find((r) => r.source === "/docs/:path*")!;
+    const value = (key: string) => docs.headers.find((h) => h.key === key)?.value ?? "";
+    expect(value("Permissions-Policy")).toContain("microphone=(self)");
+    expect(value("Permissions-Policy")).toContain("camera=()");
+    expect(value("Strict-Transport-Security")).not.toContain("preload");
+  });
+
   it("allows scripts and requests only from this site in production", () => {
     const policy = docsContentSecurityPolicy(false);
     const scripts = directive(policy, "script-src");

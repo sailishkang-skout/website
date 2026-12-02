@@ -32,11 +32,16 @@ function docsContentSecurityPolicy(isDev = process.env.NODE_ENV !== "production"
 function docsSecurityHeaders(isDev) {
   return [
     { key: "Content-Security-Policy", value: docsContentSecurityPolicy(isDev) },
-    { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+    // No preload: that only means something site-wide on the apex domain, not on one path.
+    { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     { key: "X-Frame-Options", value: "DENY" },
-    { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+    // microphone=(self): the site's AI chat also shows on /docs, and its voice input needs the mic.
+    {
+      key: "Permissions-Policy",
+      value: "camera=(), microphone=(self), geolocation=(), payment=()",
+    },
   ];
 }
 
