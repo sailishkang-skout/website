@@ -26,15 +26,12 @@ export default function ApiDocsOverviewPage() {
           </code>
         </li>
         <li>
-          Authentication:{" "}
+          Authentication: test keys as{" "}
           <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
-            Authorization: Bearer sk_live_…
-          </code>{" "}
-          or{" "}
-          <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
-            sk_test_…
+            Authorization: Bearer sk_test_…
           </code>
-          . Test keys return sample data and never spend credits.
+          ; they return sample data and never spend credits. Live keys sign each request instead of
+          sending the key (see Authentication).
         </li>
         <li>Every response is JSON. Errors have a stable code and a link to its explanation.</li>
       </ul>
