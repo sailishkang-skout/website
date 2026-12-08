@@ -32,6 +32,8 @@ interface IntegrationTool {
   description: string;
   iconLetter: string;
   capabilities: string[];
+  /** Where the card's link goes, and its label. Default: Configure, to /contact. */
+  link?: { href: string; label: string };
 }
 
 export default function IntegrationsClient({
@@ -171,6 +173,8 @@ export default function IntegrationsClient({
         "HMAC security signatures",
         "Custom payload schemas",
       ],
+      // The public API is self-serve: the docs, not a sales call.
+      link: { href: "/docs/api", label: "API docs" },
     },
   ];
 
@@ -292,10 +296,10 @@ export default function IntegrationsClient({
                   <Zap className="h-3.5 w-3.5" /> Workspace Ready
                 </span>
                 <Link
-                  href="/contact"
+                  href={tool.link?.href ?? "/contact"}
                   className="font-semibold text-foreground hover:underline inline-flex items-center gap-1"
                 >
-                  Configure <ArrowRight className="h-3.5 w-3.5" />
+                  {tool.link?.label ?? "Configure"} <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </div>
