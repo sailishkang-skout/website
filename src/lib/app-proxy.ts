@@ -24,7 +24,12 @@ export function mapAppPathToUpstream(pathname: string, search: string): string[]
     const suffix = rest.replace(/^\/signin|^\/singin/, "") || "";
     // Hit /app/sign-in first — AWS Next redirects /app/signin → /app/sign-in (307), which
     // loops if we rewrite Location back to /app/signin on www.skoutai.io.
-    candidates.push(`/app/sign-in${suffix}${q}`, `/sign-in${suffix}${q}`, `/app/signin${q}`, `/signin${q}`);
+    candidates.push(
+      `/app/sign-in${suffix}${q}`,
+      `/sign-in${suffix}${q}`,
+      `/app/signin${q}`,
+      `/signin${q}`,
+    );
     return candidates;
   }
 
@@ -108,7 +113,8 @@ export function oversizedWorkspaceRedirect(request: NextRequest): URL | null {
   const { pathname, search, searchParams } = request.nextUrl;
   const next = searchParams.get("next") ?? "";
   const onGate = pathname === "/app/gate" || pathname.startsWith("/app/gate/");
-  const gateTooLong = onGate && (search.length > 2048 || next.length > 200 || next.includes("/gate"));
+  const gateTooLong =
+    onGate && (search.length > 2048 || next.length > 200 || next.includes("/gate"));
 
   if (onGate && gateTooLong) {
     const url = request.nextUrl.clone();
@@ -144,13 +150,32 @@ const DROP_REQUEST_HEADERS = new Set([
   "content-length",
 ]);
 
-function upstreamHeaders(request: NextRequest): Headers {
+/** Headers only this proxy may set; a value the browser sent is always dropped. */
+const EDGE_HEADERS = new Set([
+  "x-skout-edge-secret",
+  "x-skout-client-ip",
+  "x-skout-client-country",
+]);
+
+export function upstreamHeaders(
+  request: NextRequest,
+  edgeSecret = process.env.EDGE_SHARED_SECRET,
+): Headers {
   const headers = new Headers();
   request.headers.forEach((value, key) => {
-    if (!DROP_REQUEST_HEADERS.has(key.toLowerCase())) {
+    const k = key.toLowerCase();
+    if (!DROP_REQUEST_HEADERS.has(k) && !EDGE_HEADERS.has(k)) {
       headers.set(key, value);
     }
   });
+  // The API sees this proxy (Vercel) as the client, for every user. Send the user's own address with the shared
+  // secret, as middleware.ts does for /api/public/*; the API's Caddy trusts it only alongside the secret. Vercel
+  // sets x-real-ip itself, so a browser can't forge it.
+  const clientIp = request.headers.get("x-real-ip");
+  if (edgeSecret && clientIp) {
+    headers.set("x-skout-edge-secret", edgeSecret);
+    headers.set("x-skout-client-ip", clientIp);
+  }
   const referer = headers.get("referer");
   if (referer && referer.length > 2048) {
     headers.delete("referer");
