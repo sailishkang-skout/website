@@ -1,5 +1,10 @@
 import { NextRequest } from "next/server";
-import { mapAppPathToUpstream, oversizedWorkspaceRedirect, rewriteWorkspaceBody } from "@/lib/app-proxy";
+import {
+  mapAppPathToUpstream,
+  oversizedWorkspaceRedirect,
+  rewriteWorkspaceBody,
+  upstreamHeaders,
+} from "@/lib/app-proxy";
 
 describe("mapAppPathToUpstream", () => {
   it("treats /app as the sign-in page", () => {
@@ -59,5 +64,45 @@ describe("rewriteWorkspaceBody", () => {
   it("does not double-prefix /app/_next", () => {
     const js = `"/app/_next/static/chunks/webpack.js"`;
     expect(rewriteWorkspaceBody(js, request)).toBe(`"/app/_next/static/chunks/webpack.js"`);
+  });
+});
+
+describe("upstreamHeaders: the user's address reaches the API (live test, 2026-12-08)", () => {
+  const req = (headers: Record<string, string>) =>
+    new NextRequest("https://www.skoutai.io/app/api/v1/developer/keys", { headers });
+
+  it("sends Vercel's x-real-ip as x-skout-client-ip, with the edge secret", () => {
+    const h = upstreamHeaders(req({ "x-real-ip": "152.58.79.149", cookie: "a=b" }), "edge-secret");
+    expect(h.get("x-skout-client-ip")).toBe("152.58.79.149");
+    expect(h.get("x-skout-edge-secret")).toBe("edge-secret");
+    expect(h.get("cookie")).toBe("a=b");
+  });
+
+  it("drops edge headers the browser sent, so it can't claim another address", () => {
+    const h = upstreamHeaders(
+      req({
+        "x-real-ip": "152.58.79.149",
+        "x-skout-client-ip": "10.0.0.1",
+        "x-skout-edge-secret": "guess",
+        "x-skout-client-country": "US",
+      }),
+      "edge-secret",
+    );
+    expect(h.get("x-skout-client-ip")).toBe("152.58.79.149");
+    expect(h.get("x-skout-edge-secret")).toBe("edge-secret");
+    expect(h.get("x-skout-client-country")).toBeNull();
+  });
+
+  it("sends neither header without the secret or the address", () => {
+    for (const h of [
+      upstreamHeaders(
+        req({ "x-real-ip": "152.58.79.149", "x-skout-client-ip": "10.0.0.1" }),
+        undefined,
+      ),
+      upstreamHeaders(req({}), "edge-secret"),
+    ]) {
+      expect(h.get("x-skout-client-ip")).toBeNull();
+      expect(h.get("x-skout-edge-secret")).toBeNull();
+    }
   });
 });
