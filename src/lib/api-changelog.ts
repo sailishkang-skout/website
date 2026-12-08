@@ -20,6 +20,7 @@ export const API_CHANGELOG: ApiChange[] = [
       { type: "added", text: "Email verification, one at a time or in bulk." },
       { type: "added", text: "Lead scoring, job status, and usage and balance." },
       { type: "added", text: "Webhooks: list, create and delete endpoints." },
+      { type: "added", text: "Live keys sign each request instead of sending the key. Every key needs an IP allowlist." },
     ],
   },
 ];

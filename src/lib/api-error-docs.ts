@@ -5,8 +5,9 @@
  */
 export const ERROR_DOCS: Record<string, { meaning: string; fix: string }> = {
   authentication_failed: {
-    meaning: "The key is missing, malformed or wrong.",
-    fix: "Send `Authorization: Bearer <your key>` with a key from Settings → Developers.",
+    meaning:
+      "The key is missing, malformed or wrong; a live key was sent instead of signing; or a signed request's signature, timestamp or nonce was refused. The message says which.",
+    fix: "Send a test key as `Authorization: Bearer sk_test_…`, or sign the request (Authentication, Live keys: sign each request). Use a new nonce each time and keep your clock in sync.",
   },
   key_revoked: {
     meaning: "The key was revoked, or its creator left the workspace.",
@@ -22,8 +23,8 @@ export const ERROR_DOCS: Record<string, { meaning: string; fix: string }> = {
     fix: "Contact support to restore it, or use another key.",
   },
   ip_not_allowed: {
-    meaning: "The request came from an address outside the key's IP allowlist.",
-    fix: "Call from an allowed address, or update the allowlist.",
+    meaning: "The request came from an address outside the key's IP allowlist, or the key has no allowlist.",
+    fix: "Call from an allowed address, or add your servers' addresses to the key's allowlist in Settings → Developers.",
   },
   scope_missing: {
     meaning: "The key doesn't have the scope this endpoint needs.",
@@ -68,6 +69,10 @@ export const ERROR_DOCS: Record<string, { meaning: string; fix: string }> = {
   not_found: {
     meaning: "Nothing matches that id, or it belongs to another workspace.",
     fix: "Check the id; ids are only valid in the workspace that received them.",
+  },
+  method_not_allowed: {
+    meaning: "The path exists, but not with this method.",
+    fix: "Use one of the methods in the `Allow` header, as listed in the API reference.",
   },
   upstream_unavailable: {
     meaning: "A data source didn't answer in time.",

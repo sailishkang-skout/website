@@ -116,8 +116,16 @@ print(res.headers.get("x-credits-charged"), res.json()["data"]["people"])`,
           return real data and spend Data Credits.
         </li>
         <li>
-          Give it only the scopes it needs, add an IP allowlist, and set daily or monthly credit
-          caps.
+          Live keys are never sent: your code signs each request with the key instead.{" "}
+          <Link href={`${API_DOCS_BASE}/authentication#signing`} className="text-accent underline">
+            Signing requests
+          </Link>{" "}
+          has the code for Node.js and Python. The examples on this page use <C>Bearer</C>, which
+          only test keys accept.
+        </li>
+        <li>
+          Give it only the scopes it needs, list the IP addresses of the servers that call the API
+          (required), and set daily or monthly credit caps.
         </li>
         <li>Rotate it before it expires: every key lasts at most 90 days.</li>
       </Ul>
