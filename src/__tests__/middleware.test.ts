@@ -91,6 +91,23 @@ describe("Public API proxy", () => {
     return req;
   }
 
+  it("answers the bare /api/public prefix with the API's JSON 404, not the website's HTML page", async () => {
+    for (const path of ["/api/public", "/api/public/"]) {
+      const res = middleware(new NextRequest(`http://localhost${path}`));
+      expect(res.status).toBe(404);
+      expect(res.headers.get("x-middleware-rewrite")).toBeNull();
+      expect(res.headers.get("cache-control")).toBe("no-store");
+      const body = await res.json();
+      expect(body.error).toMatchObject({
+        type: "invalid_request_error",
+        code: "not_found",
+        doc_url: expect.stringContaining("#not_found"),
+      });
+      expect(body.error.request_id).toMatch(/^req_[0-9a-f]{32}$/);
+      expect(res.headers.get("x-request-id")).toBe(body.error.request_id);
+    }
+  });
+
   it("rewrites to the API origin with the path and query kept", () => {
     const res = middleware(publicRequest({ "x-real-ip": "203.0.113.7" }));
     const target = new URL(res.headers.get("x-middleware-rewrite") ?? "");
