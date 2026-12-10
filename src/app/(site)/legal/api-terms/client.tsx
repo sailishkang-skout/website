@@ -69,7 +69,11 @@ export default function ApiTermsClient() {
               API Terms and <GradientText>Acceptable Use</GradientText>
             </h1>
             <p className="mx-auto max-w-2xl text-xs sm:text-sm leading-relaxed text-muted-foreground">
-              Version {API_TERMS_VERSION} · Effective {EFFECTIVE_DATE}. These terms apply to the Skout API at www.skoutai.io/api/public and add to the{" "}
+              Version {API_TERMS_VERSION} · Effective {EFFECTIVE_DATE}. These terms apply to the{" "}
+              <a href="/docs/api" className="text-accent underline underline-offset-2">
+                Skout API
+              </a>{" "}
+              at www.skoutai.io/api/public/v1 and add to the{" "}
               <a href="/legal/terms-of-service" className="text-accent underline underline-offset-2">
                 Terms of Service
               </a>

@@ -24,9 +24,39 @@ function proxyPublicApi(request: NextRequest) {
   });
 }
 
+/**
+ * /api/public alone is only the prefix: it has no endpoint, and Caddy's public rule (/api/public/*) doesn't cover
+ * it, so it isn't sent to the API. Answer here in the API's error format instead of the website's HTML 404.
+ */
+function publicApiRootNotFound() {
+  const requestId = `req_${crypto.randomUUID().replace(/-/g, "")}`;
+  return NextResponse.json(
+    {
+      error: {
+        type: "invalid_request_error",
+        code: "not_found",
+        message:
+          "No endpoint at this path. The API is at https://www.skoutai.io/api/public/v1; see https://www.skoutai.io/docs/api/reference.",
+        request_id: requestId,
+        doc_url: "https://www.skoutai.io/docs/api/errors#not_found",
+      },
+    },
+    {
+      status: 404,
+      headers: {
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
+        "strict-transport-security": "max-age=63072000; includeSubDomains",
+        "x-request-id": requestId,
+      },
+    },
+  );
+}
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  if (pathname === "/api/public" || pathname === "/api/public/") return publicApiRootNotFound();
   if (pathname.startsWith("/api/public/")) return proxyPublicApi(request);
 
   if (pathname.startsWith("/admin") && !pathname.startsWith("/admin/login")) {
@@ -40,5 +70,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/public/:path*"],
+  matcher: ["/admin/:path*", "/api/public", "/api/public/:path*"],
 };
